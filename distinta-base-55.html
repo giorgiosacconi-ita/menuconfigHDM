@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distinta Base — Cena Cascina</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8; --ink: #1a1a14; --accent: #8b4513;
+    --light: #e8e0d0; --muted: #7a7060; --green: #3d5a2e; --red: #7a1f1f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'DM Mono', monospace; min-height: 100vh; padding: 2rem 1rem 4rem; }
+
+  header { text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  header p { font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; }
+
+  .persone-ctrl {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 1.2rem auto 0; width: fit-content;
+    border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--accent);
+  }
+  .ctrl-btn {
+    background: var(--ink); color: var(--bg); border: none;
+    width: 2.6rem; height: 2.6rem; font-size: 1.4rem; line-height: 1;
+    cursor: pointer; font-family: 'DM Mono', monospace;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s; user-select: none;
+  }
+  .ctrl-btn:hover { background: var(--accent); }
+  .ctrl-btn:active { background: var(--red); }
+  #n-persone {
+    border: none; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
+    background: white; color: var(--ink); font-family: 'DM Mono', monospace;
+    font-size: 1.3rem; font-weight: 700; text-align: center;
+    width: 4.5rem; height: 2.6rem; padding: 0;
+    -moz-appearance: textfield;
+  }
+  #n-persone::-webkit-outer-spin-button,
+  #n-persone::-webkit-inner-spin-button { -webkit-appearance: none; }
+  #n-persone:focus { outline: none; background: #fffdf8; }
+  .ctrl-label {
+    background: var(--bg); padding: 0 0.8rem; font-size: 0.7rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    height: 2.6rem; display: flex; align-items: center;
+  }
+
+  .sections { max-width: 860px; margin: 2rem auto 0; display: flex; flex-direction: column; gap: 2.5rem; }
+  .section { background: white; border: 1px solid var(--light); box-shadow: 3px 3px 0 var(--ink); }
+  .section-header { background: var(--ink); color: var(--bg); padding: 0.8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 400; font-style: italic; }
+  .section-header .desc { font-size: 0.65rem; opacity: 0.7; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th { text-align: left; padding: 0.6rem 1.2rem; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--light); background: #faf8f4; }
+  td { padding: 0.6rem 1.2rem; border-bottom: 1px solid var(--light); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #faf8f4; }
+  td.qty { font-weight: 400; color: var(--accent); white-space: nowrap; font-size: 0.85rem; }
+  td.note { color: var(--muted); font-size: 0.72rem; font-style: italic; }
+  .totale-note { padding: 0.8rem 1.2rem; background: #faf8f4; border-top: 2px solid var(--ink); font-size: 0.72rem; color: var(--muted); font-style: italic; }
+
+  .ricette-title { text-align: center; margin: 3.5rem auto 1.5rem; max-width: 860px; padding-top: 2rem; border-top: 2px solid var(--ink); }
+  .ricette-title h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; }
+  .ricette-title p { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .ricette { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 2.5rem; }
+  .ricetta { background: white; border: 1px solid var(--light); box-shadow: 3px 3px 0 var(--ink); }
+  .ricetta-header { background: var(--ink); color: var(--bg); padding: 0.8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .ricetta-header h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 400; font-style: italic; }
+  .ricetta-header .meta { font-size: 0.65rem; opacity: 0.7; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ricetta-body { padding: 1.2rem; display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem; }
+  @media (max-width: 600px) { .ricetta-body { grid-template-columns: 1fr; } }
+  .ricetta-body h4 { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--light); }
+  .ricetta-body ul { list-style: none; font-size: 0.78rem; line-height: 1.9; }
+  .ricetta-body ul li::before { content: "— "; color: var(--accent); }
+  .steps { font-size: 0.78rem; line-height: 1.7; }
+  .step { display: flex; gap: 0.8rem; margin-bottom: 0.7rem; align-items: flex-start; }
+  .step-num { min-width: 1.4rem; height: 1.4rem; background: var(--ink); color: var(--bg); font-size: 0.6rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem; }
+  .tip-box { background: #faf8f4; border-left: 3px solid var(--accent); padding: 0.6rem 0.9rem; font-size: 0.72rem; color: var(--muted); font-style: italic; margin: 0 1.2rem 1.2rem; }
+
+  .print-btn { display: block; margin: 2rem auto 0; background: var(--ink); color: var(--bg); border: none; padding: 0.8rem 2rem; font-family: 'DM Mono', monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; box-shadow: 3px 3px 0 var(--accent); transition: box-shadow 0.1s, transform 0.1s; }
+  .print-btn:hover { box-shadow: 1px 1px 0 var(--accent); transform: translate(2px, 2px); }
+  @media print {
+    .print-btn, .persone-ctrl { display: none; }
+    body { padding: 1rem; }
+    .section { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Distinta Base<br><em>Cena alla Cascina</em></h1>
+  <p>Aggiorna il numero di persone — le quantità si ricalcolano in tempo reale</p>
+  <div class="persone-ctrl">
+    <button class="ctrl-btn" onclick="cambiaPersone(-5)" title="−5">−</button>
+    <input type="number" id="n-persone" value="60" min="10" max="500" step="1">
+    <button class="ctrl-btn" onclick="cambiaPersone(+5)" title="+5">+</button>
+    <span class="ctrl-label">persone</span>
+  </div>
+</header>
+
+<div class="sections">
+
+  <!-- ANTIPASTO -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Antipasto</h2>
+      <span class="desc">Salumi · Formaggi · Bruschette · Crostini · Pinzimonio</span>
+    </div>
+    <table>
+      <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Pane rustico / ciabatte</td>            <td class="qty" data-key="p_rustico"></td>    <td class="note">Misto, da forno locale</td></tr>
+        <tr><td>Salame</td>                              <td class="qty" data-key="salame"></td>       <td class="note">Affettato sul momento o pre-affettato</td></tr>
+        <tr><td>Bresaola o coppa</td>                   <td class="qty" data-key="bresaola"></td>      <td class="note">Alternativa al salame per varietà</td></tr>
+        <tr><td>Formaggio stagionato (Grana, Pecorino)</td><td class="qty" data-key="f_stagionato"></td><td class="note">A scaglie</td></tr>
+        <tr><td>Formaggio fresco (stracchino, robiola)</td><td class="qty" data-key="f_fresco"></td>  <td class="note">Da spalmare</td></tr>
+        <tr><td>Grissini</td>                            <td class="qty" data-key="grissini"></td>     <td class="note">Da avvolgere con bresaola o servire da soli</td></tr>
+        <tr><td>Pane per bruschette (filone)</td>        <td class="qty" data-key="p_filoni"></td>     <td class="note">Tagliato a fette, tostato in forno</td></tr>
+        <tr><td>Alici sott'olio</td>                     <td class="qty" data-key="alici"></td>        <td class="note">Qualità importante — ~2 filetti per bruschetta</td></tr>
+        <tr><td>Burro</td>                               <td class="qty" data-key="burro_bru"></td>    <td class="note">Per le bruschette, a temperatura ambiente</td></tr>
+        <tr><td>Capperi sotto sale</td>                  <td class="qty" data-key="capperi"></td>      <td class="note">Sciacquati bene prima di usare</td></tr>
+        <tr><td>Pane per crostini (baguette)</td>        <td class="qty" data-key="baguette"></td>     <td class="note">Tagliato a rondelle, tostato</td></tr>
+        <tr><td>Stracchino (crostini)</td>               <td class="qty" data-key="stracch"></td>      <td class="note">Da spalmare al momento</td></tr>
+        <tr><td>Noci sgusciate</td>                      <td class="qty" data-key="noci"></td>         <td class="note">Per guarnire i crostini con stracchino</td></tr>
+        <tr><td>Carote</td>                              <td class="qty" data-key="carote"></td>       <td class="note">Per pinzimonio, tagliate a bastoncini</td></tr>
+        <tr><td>Sedano</td>                              <td class="qty" data-key="sedano"></td>       <td class="note">Per pinzimonio, gambi puliti</td></tr>
+        <tr><td>Finocchi (opzionale)</td>                <td class="qty" data-key="finocchi"></td>     <td class="note">Ottimi a spicchi nel pinzimonio</td></tr>
+        <tr><td>Olive / sottaceti</td>                   <td class="qty" data-key="olive"></td>        <td class="note">Da banco gastronomia</td></tr>
+      </tbody>
+    </table>
+    <div class="totale-note">~100g salumi + 80g formaggi a testa · Bruschette: ~2 alici a testa · Crostini: ~2–3 a testa</div>
+  </div>
+
+  <!-- PRIMO 1: RISOTTO -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Primo · Risotto allo zafferano</h2>
+      <span class="desc">80g riso a testa · con crema di asparagi</span>
+    </div>
+    <table>
+      <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Riso Carnaroli</td>         <td class="qty" data-key="riso"></td>        <td class="note">80g a testa crudo</td></tr>
+        <tr><td>Brodo vegetale o di pollo</td><td class="qty" data-key="brodo"></td>     <td class="note">Fatto in casa o dado di qualità; ~4–4,5× il peso del riso</td></tr>
+        <tr><td>Cipolla bionda</td>          <td class="qty" data-key="cipolla"></td>     <td class="note">Per soffritto</td></tr>
+        <tr><td>Burro</td>                   <td class="qty" data-key="burro_riso"></td>  <td class="note">Per soffritto + mantecatura</td></tr>
+        <tr><td>Vino bianco secco</td>       <td class="qty" data-key="vino_b"></td>      <td class="note">Per sfumare</td></tr>
+        <tr><td>Zafferano</td>               <td class="qty" data-key="zaff"></td>        <td class="note">In stimmi: ~1g per kg di riso — qualità decisiva</td></tr>
+        <tr><td>Parmigiano Reggiano</td>     <td class="qty" data-key="parm_riso"></td>   <td class="note">Per mantecatura finale</td></tr>
+        <tr><td>Asparagi verdi</td>          <td class="qty" data-key="asparagi"></td>    <td class="note">Per la crema; preferire medi, non troppo sottili</td></tr>
+        <tr><td>Cipollotto o scalogno</td>   <td class="qty" data-key="scalogno"></td>    <td class="note">Base per la crema</td></tr>
+        <tr><td>Panna fresca (crema)</td>    <td class="qty" data-key="panna_crema"></td> <td class="note">Per vellutare la crema di asparagi</td></tr>
+        <tr><td>Olio EVO</td>               <td class="qty" data-key="olio_riso"></td>   <td class="note">Per la crema e soffritto</td></tr>
+        <tr><td>Sale grosso</td>             <td class="qty" data-key="sale_grosso"></td> <td class="note">Per brodo e cottura</td></tr>
+      </tbody>
+    </table>
+    <div class="totale-note">Gestire in <span data-key="pentoloni"></span> · Crema preparabile il giorno prima.</div>
+  </div>
+
+  <!-- PRIMO 2: PASTA -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Primo · Pasta fresca</h2>
+      <span class="desc">100g pasta a testa · sugo pomodorini · stracciatella</span>
+    </div>
+    <table>
+      <thead><tr><th>Ingrediente</th><th>Quantità</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Pasta fresca (tagliatelle o pappardelle)</td><td class="qty" data-key="pasta"></td>         <td class="note">100g a testa; da pastificio</td></tr>
+        <tr><td>Pomodorini ciliegia o datterini</td>         <td class="qty" data-key="pomodorini"></td>    <td class="note">Freschi, dolci; cuociono in 10 min</td></tr>
+        <tr><td>Aglio</td>                                   <td class="qty" data-key="aglio"></td>         <td class="note">Per il sugo</td></tr>
+        <tr><td>Basilico fresco</td>                         <td class="qty" data-key="basilico"></td>      <td class="note">Da aggiungere a crudo alla fine</td></tr>
+        <tr><td>Olio EVO</td>                               <td class="qty" data-key="olio_pasta"></td>    <td class="note">Per il sugo e finitura a crudo</td></tr>
+        <tr><td>Stracciatella o burrata</td>                 <td class="qty" data-key="stracciatella"></td> <td class="note">~50g a testa; da aggiungere fredda sopra</td></tr>
+        <tr><td>Peperoncino fresco o secco</td>              <td class="qty">q.b.</td>                      <td class="note">Opzionale</td></tr>
+        <tr><td>Sale</td>                                    <td class="qty">q.b.</td>                      <td class="note">Per l'acqua di cottura</td></tr>
+      </tbody>
+    </table>
+    <div class="totale-note">Sugo preparabile in anticipo. Stracciatella fredda sopra il piatto caldo — effetto scenico assicurato.</div>
+  </div>
+
+  <!-- VARIE -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Varie & Logistica</h2>
+      <span class="desc">Da non dimenticare</span>
+    </div>
+    <table>
+      <thead><tr><th>Cosa</th><th>Quantità</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Olio EVO (scorta totale)</td>      <td class="qty" data-key="olio_tot"></td>  <td class="note">Sommando tutte le portate</td></tr>
+        <tr><td>Sale fino + grosso</td>             <td class="qty" data-key="sale_tot"></td>  <td class="note">—</td></tr>
+        <tr><td>Vino bianco secco (solo cucina)</td><td class="qty">1 litro</td>               <td class="note">Per sfumare il risotto</td></tr>
+        <tr><td>Carta forno</td>                   <td class="qty">1 rotolo</td>               <td class="note">Per vari usi in cucina</td></tr>
+        <tr><td>Stagnola</td>                       <td class="qty">2 rotoli</td>               <td class="note">Per tenere caldo</td></tr>
+        <tr><td>Pepe nero macinato</td>             <td class="qty">q.b.</td>                  <td class="note">—</td></tr>
+      </tbody>
+    </table>
+    <div class="totale-note">Considera anche: piatti fondi per risotto, posate abbondanti, bicchieri vino + acqua, tovaglioli.</div>
+  </div>
+
+</div>
+
+<!-- RICETTE -->
+<div class="ricette-title">
+  <h2>Le Ricette</h2>
+  <p>Procedimenti per <span data-key="n_display"></span> persone</p>
+</div>
+<div class="ricette">
+
+  <div class="ricetta">
+    <div class="ricetta-header">
+      <h3>Risotto allo zafferano con crema di asparagi</h3>
+      <span class="meta">Primo 1 · <span data-key="n_display"></span> porzioni</span>
+    </div>
+    <div class="ricetta-body">
+      <div>
+        <h4>Ingredienti chiave</h4>
+        <ul>
+          <li><span data-key="riso"></span> riso Carnaroli</li>
+          <li><span data-key="brodo"></span> brodo caldo</li>
+          <li><span data-key="cipolla"></span> cipolla bionda</li>
+          <li><span data-key="burro_riso"></span> burro</li>
+          <li><span data-key="vino_b"></span> vino bianco</li>
+          <li><span data-key="zaff"></span> zafferano</li>
+          <li><span data-key="parm_riso"></span> Parmigiano</li>
+          <li><span data-key="asparagi"></span> asparagi verdi</li>
+          <li><span data-key="scalogno"></span> scalogno</li>
+          <li><span data-key="panna_crema"></span> panna fresca</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Procedimento</h4>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><span><strong>Crema di asparagi (il giorno prima):</strong> taglia le punte e tienile da parte. Cuoci i gambi in acqua salata 15 min, frulla con scalogno stufato, panna e olio EVO. Regola di sale. Conserva in frigo.</span></div>
+          <div class="step"><span class="step-num">2</span><span><strong>Brodo:</strong> tieni sempre caldo in pentoloni separati durante tutta la cottura.</span></div>
+          <div class="step"><span class="step-num">3</span><span><strong>Soffritto:</strong> in <span data-key="pentoloni"></span>, stufa la cipolla con burro a fuoco basso finché trasparente, ~10 min.</span></div>
+          <div class="step"><span class="step-num">4</span><span><strong>Tostatura:</strong> aggiungi il riso, tosta 2–3 min a fuoco medio finché i chicchi diventano traslucidi.</span></div>
+          <div class="step"><span class="step-num">5</span><span><strong>Sfumatura:</strong> versa il vino bianco, mescola fino a completo assorbimento.</span></div>
+          <div class="step"><span class="step-num">6</span><span><strong>Cottura:</strong> brodo caldo un mestolo alla volta, mescolando. ~16–18 min totali. A metà cottura sciogli lo zafferano in un mestolo di brodo e aggiungilo.</span></div>
+          <div class="step"><span class="step-num">7</span><span><strong>Mantecatura:</strong> fuori dal fuoco, aggiungi burro freddo a pezzi e Parmigiano. Mescola energicamente. Riposa 2 min coperto.</span></div>
+          <div class="step"><span class="step-num">8</span><span><strong>Servizio:</strong> impiatta il risotto, aggiungi un cucchiaio generoso di crema di asparagi calda. Guarnisci con punte saltate in padella.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box">💡 Logistica: <span data-key="pentoloni"></span>. Crema preparata il giorno prima e scaldata al momento. Manteca ogni pentolone separatamente all'ultimo minuto.</div>
+  </div>
+
+  <div class="ricetta">
+    <div class="ricetta-header">
+      <h3>Pasta fresca al sugo di pomodorini e stracciatella</h3>
+      <span class="meta">Primo 2 · <span data-key="n_display"></span> porzioni</span>
+    </div>
+    <div class="ricetta-body">
+      <div>
+        <h4>Ingredienti chiave</h4>
+        <ul>
+          <li><span data-key="pasta"></span> pasta fresca</li>
+          <li><span data-key="pomodorini"></span> pomodorini datterini</li>
+          <li><span data-key="aglio"></span> aglio</li>
+          <li><span data-key="basilico"></span> basilico fresco</li>
+          <li><span data-key="olio_pasta"></span> olio EVO</li>
+          <li><span data-key="stracciatella"></span> stracciatella</li>
+          <li>Peperoncino q.b.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Procedimento</h4>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><span><strong>Sugo (ore prima):</strong> olio EVO abbondante in padelloni larghi, aglio in camicia + peperoncino, 1 min.</span></div>
+          <div class="step"><span class="step-num">2</span><span><strong>Pomodorini:</strong> aggiungi datterini interi o a metà. Cuoci a fuoco medio-alto 10–12 min schiacciando leggermente. Il sugo resta rustico, non passato.</span></div>
+          <div class="step"><span class="step-num">3</span><span><strong>Tieni da parte:</strong> regola di sale, togli l'aglio, aggiungi metà del basilico. Si scalda in 5 min al momento del servizio.</span></div>
+          <div class="step"><span class="step-num">4</span><span><strong>Cottura pasta:</strong> pentoloni grandi con abbondante acqua salata. Pasta fresca: 2–4 min. Coordina i turni per servire in sequenza.</span></div>
+          <div class="step"><span class="step-num">5</span><span><strong>Condisci:</strong> scola, salta velocemente nel sugo caldo 1 min. Impiatta.</span></div>
+          <div class="step"><span class="step-num">6</span><span><strong>Servizio:</strong> cucchiaiata generosa di stracciatella fredda sopra ogni piatto, foglia di basilico fresco, filo d'olio a crudo.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box">💡 Il contrasto stracciatella fredda / pasta calda è il colpo di scena. Non mescolare prima: deve sciogliersi davanti a chi mangia.</div>
+  </div>
+
+
+</div>
+
+<!-- BUDGET -->
+<div class="ricette-title">
+  <h2>Budget Stimato</h2>
+  <p>Fascia alta · Prodotti selezionati · <span data-key="n_display"></span> persone</p>
+</div>
+
+<div class="ricette" style="margin-bottom:2rem;">
+  <div class="ricetta">
+    <div class="ricetta-header">
+      <h3>Riepilogo per categoria</h3>
+      <span class="meta">Prezzi indicativi 2025 — qualità selezionata</span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Categoria</th><th>Prezzi unitari</th><th style="text-align:right;">Totale €</th></tr></thead>
+      <tbody>
+        <tr><td>🧀 Salumi e formaggi</td>      <td class="note">Salame 26€/kg · Bresaola IGP 32€/kg · Parmigiano 36m 28€/kg · Robiola 14€/kg</td>         <td class="qty" style="text-align:right;" data-budget="salumi_formaggi"></td></tr>
+        <tr><td>🐟 Bruschette alici</td>        <td class="note">Alici Cantabrico 45€/kg · Burro malga 15€/kg · Capperi Pantelleria 20€/kg · Pane 4€</td>   <td class="qty" style="text-align:right;" data-budget="bruschette"></td></tr>
+        <tr><td>🧀 Crostini stracchino</td>     <td class="note">Stracchino artigianale 14€/kg · Baguette 3€ · Noci Périgord 25€/kg</td>                   <td class="qty" style="text-align:right;" data-budget="crostini"></td></tr>
+        <tr><td>🥕 Pinzimonio & grissini</td>   <td class="note">Carote bio 2,50€/kg · Sedano 1,50€/testa · Finocchi 3€/kg · Grissini artigianali 3€/conf</td><td class="qty" style="text-align:right;" data-budget="pinzimonio"></td></tr>
+        <tr><td>🍚 Risotto allo zafferano</td>  <td class="note">Carnaroli Riserva 7€/kg · Burro malga 15€/kg · Parmigiano 24m 22€/kg · Zafferano stimmi 8€/g</td><td class="qty" style="text-align:right;" data-budget="risotto"></td></tr>
+        <tr><td>🌿 Crema di asparagi</td>       <td class="note">Asparagi DOP 8€/kg · Scalogno · Panna fresca · Olio EVO DOP</td>                           <td class="qty" style="text-align:right;" data-budget="asparagi_crema"></td></tr>
+        <tr><td>🍝 Pasta fresca</td>            <td class="note">Pasta fresca artigianale 12€/kg (uovo fresco, tagliatelle o pappardelle)</td>               <td class="qty" style="text-align:right;" data-budget="pasta_fresca"></td></tr>
+        <tr><td>🍅 Sugo e stracciatella</td>    <td class="note">Datterini siciliani 5€/kg · Stracciatella pugliese fresca 18€/kg · Basilico 3€/mazzo</td>  <td class="qty" style="text-align:right;" data-budget="sugo_stracc"></td></tr>
+        <tr><td>🫙 Varie & condimenti</td>      <td class="note">Olio EVO DOP 18€/L · Sale di Cervia · Pepe · Carta forno + stagnola · Vino cucina</td>     <td class="qty" style="text-align:right;" data-budget="varie"></td></tr>
+        <tr style="background:#faf8f4; border-top:2px solid var(--ink);">
+          <td style="font-weight:700; font-size:0.9rem;">TOTALE STIMATO</td>
+          <td class="note" style="font-style:normal;">Somma delle 9 categorie</td>
+          <td style="text-align:right; font-weight:700; font-size:1rem; color:var(--accent);" data-budget="totale"></td>
+        </tr>
+        <tr style="background:#faf8f4;">
+          <td style="font-weight:700;">Con margine +10%</td>
+          <td class="note">Buffer per imprevisti e arrotondamenti</td>
+          <td style="text-align:right; font-weight:700; color:var(--green);" data-budget="totale_buffer"></td>
+        </tr>
+        <tr style="background:var(--ink); color:var(--bg);">
+          <td style="padding:0.7rem 1.2rem; font-weight:700; font-family:'Playfair Display',serif; font-style:italic;">Pro capite (<span data-key="n_display"></span> persone)</td>
+          <td style="padding:0.7rem 1.2rem; font-size:0.72rem; opacity:0.8;">Quota cassa consigliata</td>
+          <td style="padding:0.7rem 1.2rem; text-align:right; font-weight:700; font-size:1.1rem; color:#f0c060;" data-budget="procapite"></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tip-box" id="tip-budget">💡 Le voci ottimizzate rispetto alla versione originale: torte salate eliminate dall'antipasto, stracciatella ridotta a 50g a testa, Parmigiano 24m sul risotto. Lo <strong>zafferano in stimmi</strong> e le <strong>alici del Cantabrico</strong> rimangono invariati — sono quelli che si sentono di più sul piatto.</div>
+  </div>
+
+  <div class="ricetta">
+    <div class="ricetta-header">
+      <h3>Dove vale davvero spendere di più</h3>
+      <span class="meta">Priorità qualità</span>
+    </div>
+    <div style="padding:1.2rem;">
+      <div class="steps">
+        <div class="step"><span class="step-num">⭐</span><span><strong>Zafferano in stimmi:</strong> colore più intenso, profumo vero. Per <span data-key="n_display"></span> persone bastano <span data-key="zaff_g"></span>g di stimmi di qualità.</span></div>
+        <div class="step"><span class="step-num">⭐</span><span><strong>Alici del Cantabrico:</strong> su bruschetta con solo burro e capperi, l'alice è protagonista assoluta — non lesinare.</span></div>
+        <div class="step"><span class="step-num">⭐</span><span><strong>Stracciatella fresca pugliese:</strong> da comprare il giorno stesso. Quella confezionata non regge il confronto sul piatto caldo.</span></div>
+        <div class="step"><span class="step-num">⭐</span><span><strong>Riso Carnaroli Riserva:</strong> tiene la cottura meglio su grandi quantità, perdona i tempi dilazionati del servizio.</span></div>
+        <div class="step"><span class="step-num">⭐</span><span><strong>Olio EVO DOP:</strong> usato a crudo sulla pasta e nel pinzimonio è protagonista, non sfondo.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨 Stampa / Salva PDF</button>
+
+<script>
+// ─── DATI PER PERSONA ────────────────────────────────────────────────────────
+// u:'g'  → grammi (auto-scala a kg se ≥1000)
+// u:'ml' → millilitri (auto-scala a litri se ≥1000)
+// u:'n'  → unità contabili; l=label, min=minimo
+const PP = {
+  // ANTIPASTO
+  p_rustico:     { v: 80,    u: 'g'  },
+  salame:        { v: 36,    u: 'g'  },
+  bresaola:      { v: 22,    u: 'g'  },
+  f_stagionato:  { v: 27,    u: 'g'  },
+  f_fresco:      { v: 22,    u: 'g'  },
+  grissini:      { v: 0.083, u: 'n', l: 'confezioni',      min: 2  },
+  p_filoni:      { v: 0.067, u: 'n', l: 'filoni',          min: 2  },
+  alici:         { v: 12,    u: 'g'  },
+  burro_bru:     { v: 5.5,   u: 'g'  },
+  capperi:       { v: 2.7,   u: 'g'  },
+  baguette:      { v: 0.05,  u: 'n', l: 'baguette',        min: 1  },
+  stracch:       { v: 22,    u: 'g'  },
+  noci:          { v: 4.5,   u: 'g'  },
+  carote:        { v: 50,    u: 'g'  },
+  sedano:        { v: 0.067, u: 'n', l: 'teste',           min: 2  },
+  finocchi:      { v: 27,    u: 'g'  },
+  olive:         { v: 16,    u: 'g'  },
+  // PRIMO 1: RISOTTO — 80g riso/persona
+  riso:          { v: 80,    u: 'g'  },
+  // brodo: calcolato come range in aggiorna()
+  cipolla:       { v: 22,    u: 'g'  },
+  burro_riso:    { v: 18,    u: 'g'  },
+  vino_b:        { v: 22,    u: 'ml' },
+  zaff:          { v: 0.083, u: 'n', l: 'bustine (0,15g)', min: 1  },
+  parm_riso:     { v: 18,    u: 'g'  },
+  asparagi:      { v: 73,    u: 'g'  },
+  scalogno:      { v: 7.3,   u: 'g'  },
+  panna_crema:   { v: 7.3,   u: 'ml' },
+  olio_riso:     { v: 7.3,   u: 'ml' },
+  sale_grosso:   { v: 15,    u: 'g'  },
+  // PRIMO 2: PASTA — 100g pasta/persona
+  pasta:         { v: 100,   u: 'g'  },
+  pomodorini:    { v: 110,   u: 'g'  },
+  aglio:         { v: 0.033, u: 'n', l: 'teste',           min: 1  },
+  basilico:      { v: 0.055, u: 'n', l: 'mazzi',           min: 2  },
+  olio_pasta:    { v: 15,    u: 'ml' },
+  stracciatella: { v: 50,    u: 'g'  },
+  // VARIE
+  olio_tot:      { v: 25,    u: 'ml' },
+  sale_tot:      { v: 25,    u: 'g'  },
+};
+
+// ─── COSTI PER PERSONA (€) ───────────────────────────────────────────────────
+const CPP = {
+  salumi_formaggi: 0.036*26 + 0.022*32 + 0.027*28 + 0.022*14,
+  bruschette:      0.012*45 + 0.0055*15 + 0.0027*20 + 0.067*4,
+  crostini:        0.022*14 + 0.05*3   + 0.0045*25,
+  pinzimonio:      0.05*2.5 + 0.067*1.5 + 0.027*3  + 0.083*3,
+  risotto:         0.08*7   + 0.018*15  + 0.018*22  + 0.08*8  + 0.022*3,
+  asparagi_crema:  0.073*8  + 0.0073*5  + 0.0073*3  + 0.0073*18,
+  pasta_fresca:    0.10*12,
+  sugo_stracc:     0.11*5   + 0.05*18   + 0.055*3   + 0.033,
+  varie:           0.025*18 + 0.025*3   + 0.30,
+};
+
+// ─── FORMATTATORI ────────────────────────────────────────────────────────────
+function fmtG(g) {
+  if (g < 50)   return Math.round(g) + ' g';
+  if (g < 1000) return (Math.round(g / 10) * 10) + ' g';
+  const kg = g / 1000;
+  return (kg % 1 === 0 ? kg : kg.toFixed(1)).toString().replace('.', ',') + ' kg';
+}
+function fmtML(ml) {
+  if (ml < 50)   return Math.round(ml) + ' ml';
+  if (ml < 1000) return (Math.round(ml / 25) * 25) + ' ml';
+  const l = ml / 1000;
+  return (l % 1 === 0 ? l : l.toFixed(1)).toString().replace('.', ',') + ' litri';
+}
+function fmtKey(key, n) {
+  const d = PP[key];
+  if (!d) return '';
+  const t = d.v * n;
+  if (d.u === 'g')  return fmtG(t);
+  if (d.u === 'ml') return fmtML(t);
+  if (d.u === 'n')  return Math.max(d.min || 1, Math.round(t)) + ' ' + d.l;
+}
+function fmtEuro(v) { return '~ ' + Math.round(v) + ' €'; }
+
+// ─── AGGIORNA ────────────────────────────────────────────────────────────────
+function aggiorna() {
+  const raw = parseInt(document.getElementById('n-persone').value);
+  const n = isNaN(raw) ? 60 : Math.max(10, Math.min(500, raw));
+
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+
+    if (k === 'n_display') { el.textContent = n; return; }
+
+    if (k === 'brodo') {
+      const rKg = PP.riso.v * n / 1000;
+      el.textContent = Math.round(rKg * 3.8) + '–' + Math.round(rKg * 4.5) + ' litri';
+      return;
+    }
+    if (k === 'pentoloni') {
+      const p = Math.max(2, Math.ceil(n / 18));
+      el.textContent = p + ' pentoloni da ~' + Math.ceil(n / p) + ' persone';
+      return;
+    }
+    if (k === 'zaff_g') {
+      el.textContent = Math.ceil(PP.riso.v * n / 1000);
+      return;
+    }
+    const v = fmtKey(k, n);
+    if (v) el.textContent = v;
+  });
+
+  // Budget
+  let totale = 0;
+  Object.entries(CPP).forEach(([k, cpp]) => {
+    const val = cpp * n;
+    totale += val;
+    const el = document.querySelector('[data-budget="' + k + '"]');
+    if (el) el.textContent = fmtEuro(val);
+  });
+  const buf = totale * 1.1;
+  const pp  = Math.ceil(buf / n);
+  const setB = (k, v) => { const e = document.querySelector('[data-budget="' + k + '"]'); if (e) e.textContent = v; };
+  setB('totale',        fmtEuro(totale));
+  setB('totale_buffer', fmtEuro(buf));
+  setB('procapite',     pp + ' € / persona');
+}
+
+function cambiaPersone(delta) {
+  const inp = document.getElementById('n-persone');
+  const nv  = Math.max(10, Math.min(500, (parseInt(inp.value) || 60) + delta));
+  inp.value = nv;
+  aggiorna();
+}
+
+document.getElementById('n-persone').addEventListener('input',  aggiorna);
+document.getElementById('n-persone').addEventListener('change', aggiorna);
+aggiorna();
+</script>
+</body>
+</html>
